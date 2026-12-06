@@ -59,7 +59,7 @@ INSTITUICAO = "UNIVERSIDADE DE RIO VERDE (UniRV)"
 CURSO = "FACULDADE DE ENGENHARIA DE SOFTWARE"
 AUTOR = "JOÃO GUILHERME BATISTA RUFINO"
 TITULO = "SIMULAÇÃO DE MONTE CARLO: ENTREGAS FUNCIONAIS DE COMPONENTES DE SOFTWARE"
-PROFESSOR = ""  # preencha, ex.: "Prof. Fulano de Tal", para exibir na folha de rosto
+PROFESSOR = "Me. Darlan Marques Gomes Rodrigues"  # vazio = não exibe
 DISCIPLINA = "Matemática Computacional"
 CIDADE = "RIO VERDE, GO"
 ANO = "2026"
@@ -498,7 +498,7 @@ class RelatorioUniRV(BaseDocTemplate):
             f"Trabalho apresentado à disciplina de {DISCIPLINA} do curso de Bacharelado "
             "em Engenharia de Software da Universidade de Rio Verde (UniRV), como requisito "
             "parcial para avaliação da disciplina."
-            + (f"<br/><br/>Professor(a): {PROFESSOR}" if PROFESSOR else ""),
+            + (f"<br/><br/>Professor: {PROFESSOR}" if PROFESSOR else ""),
             _estilos()["natureza"],
         )
         largura = LARGURA_UTIL - 8 * cm
