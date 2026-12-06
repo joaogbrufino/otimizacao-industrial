@@ -17,7 +17,7 @@ def _parser() -> argparse.ArgumentParser:
         prog="monte-carlo-entregas",
         description=(
             "Simulação de Monte Carlo da entrega de componentes de software "
-            "(último slide de Técnicas de Otimização Industrial)."
+            "(último slide do material de Matemática Computacional)."
         ),
     )
     p.add_argument(

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "otimizacao-industrial"
 version = "1.0.0"
-description = "Técnicas de Otimização Industrial — Simulação de Monte Carlo para entregas de componentes de software"
+description = "Matemática Computacional (Engenharia de Software, UniRV) — Simulação de Monte Carlo para entregas de componentes de software"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }

@@ -1,9 +1,9 @@
-# Contexto da disciplina — Técnicas de Otimização Industrial
+# Contexto da disciplina — Matemática Computacional
 
-> Módulo da Pós-Graduação em Engenharia Industrial — Universidade de Rio Verde (UniRV).
-> Prof. Darlan Marques da Silva.
+> Bacharelado em Engenharia de Software — Universidade de Rio Verde (UniRV).
 
-Este documento resume o conteúdo do material de aula (158 slides) para situar a tarefa
+Este documento resume o conteúdo do material de aula (158 slides, intitulado
+"Técnicas de Otimização Industrial") para situar a tarefa
 implementada neste repositório. A disciplina percorre quatro blocos, todos aplicados
 originalmente em planilha (Excel + Solver + Análise de Dados).
 

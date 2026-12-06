@@ -1,11 +1,12 @@
-# Otimização Industrial — Simulação de Monte Carlo
+# Matemática Computacional — Simulação de Monte Carlo
 
 [![CI](https://github.com/joaogbrufino/otimizacao-industrial/actions/workflows/ci.yml/badge.svg)](https://github.com/joaogbrufino/otimizacao-industrial/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 
-Trabalho da disciplina **Técnicas de Otimização Industrial** (Pós-Graduação em Engenharia
-Industrial, UniRV). O repositório resolve, em Python, o **último slide** do material:
-*Simulação de Entrega de Componentes de Software*.
+Trabalho da disciplina **Matemática Computacional** do curso de Bacharelado em
+**Engenharia de Software** da Universidade de Rio Verde (UniRV). O repositório resolve, em
+Python, o **último slide** do material de aula: *Simulação de Entrega de Componentes de
+Software*.
 
 > **Problema.** A divisão SX libera em média **50.000 módulos/ano** (Normal, σ = 200).
 > Cada módulo gera entregas funcionais segundo uma **Poisson(λ = 35)** por ano. Qual a
@@ -37,7 +38,7 @@ também implementada, o que valida o código.
 Relatório completo com médias, variâncias e histogramas de cada variável:
 [`resultados/RESULTADOS.md`](resultados/RESULTADOS.md).
 
-📄 **Trabalho acadêmico em PDF (padrão UniRV/ABNT):**
+📄 **Trabalho em PDF (formatação ABNT):**
 [`docs/relatorio/Relatorio_Monte_Carlo_UniRV.pdf`](docs/relatorio/Relatorio_Monte_Carlo_UniRV.pdf)
 
 ## Como executar
@@ -52,7 +53,7 @@ monte-carlo-entregas                 # 10.000 simulações, 99%, semente 42 → 
 python -m otimizacao_industrial --help
 
 pip install -e ".[pdf]"              # dependência extra para o relatório
-python scripts/gerar_relatorio_unirv.py   # gera o PDF no padrão UniRV/ABNT
+python scripts/gerar_relatorio_unirv.py   # gera o trabalho em PDF (ABNT)
 ```
 
 Parâmetros disponíveis (todos opcionais):
@@ -90,9 +91,9 @@ otimizacao-industrial/
 ├── tests/                         # pytest: unidade, propriedade e convergência
 ├── resultados/                    # saída da execução padrão (versionada)
 ├── scripts/
-│   └── gerar_relatorio_unirv.py   # relatório PDF (capa, folha de rosto, ABNT)
+│   └── gerar_relatorio_unirv.py   # trabalho em PDF (capa, folha de rosto, ABNT)
 ├── docs/
-│   ├── relatorio/                 # PDF do trabalho no padrão UniRV
+│   ├── relatorio/                 # PDF do trabalho
 │   ├── contexto-da-materia.md     # resumo da disciplina (PL, transportes, filas, MC)
 │   └── modelagem-matematica.md    # derivações, comparação de modelos, erro MC
 └── .github/workflows/ci.yml       # lint + testes + execução a cada push
