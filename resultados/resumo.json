@@ -1,0 +1,83 @@
+{
+  "parametros": {
+    "media_modulos": 50000.0,
+    "desvio_modulos": 200.0,
+    "taxa_entregas": 35.0,
+    "n_simulacoes": 10000,
+    "confianca": 0.99,
+    "semente": 42,
+    "posicao_ordenada": 100
+  },
+  "modulos": {
+    "n": 10000,
+    "media": 49997.947,
+    "variancia": 40505.37812881288,
+    "desvio_padrao": 201.25947959987593,
+    "minimo": 49122.0,
+    "maximo": 50805.0
+  },
+  "modelos": {
+    "disciplina": {
+      "descricao": "Método da disciplina: T = N × X (um sorteio de Poisson por iteração)",
+      "entregas_por_modulo": {
+        "n": 10000,
+        "media": 35.0433,
+        "variancia": 34.57808291829183,
+        "desvio_padrao": 5.880313164984653,
+        "minimo": 14.0,
+        "maximo": 57.0
+      },
+      "total_entregas": {
+        "n": 10000,
+        "media": 1752080.4832,
+        "variancia": 86442187151.53867,
+        "desvio_padrao": 294010.52217826946,
+        "minimo": 697410.0,
+        "maximo": 2846181.0
+      },
+      "minimo_garantido": 1102662.0,
+      "erro_padrao_bootstrap": 8266.426374040746,
+      "confianca_empirica": 0.9901,
+      "analitico": {
+        "modelo": "disciplina",
+        "media": 1750000.0000000002,
+        "variancia": 87550400105.00003,
+        "desvio_padrao": 295889.16861723753,
+        "quantil_exato": 1099582,
+        "quantil_aprox_normal": 1061658.8616355779
+      },
+      "erro_relativo_vs_exato": 0.0028010644044737
+    },
+    "composto": {
+      "descricao": "Modelo composto: T = X₁ + … + X_N (módulos independentes)",
+      "entregas_por_modulo": {
+        "n": 10000,
+        "media": 34.999968665957205,
+        "variancia": 0.0007167064420517302,
+        "desvio_padrao": 0.02677137355556734,
+        "minimo": 34.8991225428187,
+        "maximo": 35.096425090019295
+      },
+      "total_entregas": {
+        "n": 10000,
+        "media": 1749926.4575,
+        "variancia": 50986653.70316406,
+        "desvio_padrao": 7140.493939719021,
+        "minimo": 1718207.0,
+        "maximo": 1776744.0
+      },
+      "minimo_garantido": 1733045.0,
+      "erro_padrao_bootstrap": 271.21853447809286,
+      "confianca_empirica": 0.9901,
+      "analitico": {
+        "modelo": "composto",
+        "media": 1750000.0000000002,
+        "variancia": 50750102.083333306,
+        "desvio_padrao": 7123.910589229296,
+        "quantil_exato": 1733429,
+        "quantil_aprox_normal": 1733427.3057458897
+      },
+      "erro_relativo_vs_exato": -0.0002215262349943378
+    }
+  }
+}
