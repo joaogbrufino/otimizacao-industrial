@@ -37,6 +37,9 @@ também implementada, o que valida o código.
 Relatório completo com médias, variâncias e histogramas de cada variável:
 [`resultados/RESULTADOS.md`](resultados/RESULTADOS.md).
 
+📄 **Trabalho acadêmico em PDF (padrão UniRV/ABNT):**
+[`docs/relatorio/Relatorio_Monte_Carlo_UniRV.pdf`](docs/relatorio/Relatorio_Monte_Carlo_UniRV.pdf)
+
 ## Como executar
 
 ```bash
@@ -47,6 +50,9 @@ pip install -e ".[dev]"
 
 monte-carlo-entregas                 # 10.000 simulações, 99%, semente 42 → ./resultados
 python -m otimizacao_industrial --help
+
+pip install -e ".[pdf]"              # dependência extra para o relatório
+python scripts/gerar_relatorio_unirv.py   # gera o PDF no padrão UniRV/ABNT
 ```
 
 Parâmetros disponíveis (todos opcionais):
@@ -83,7 +89,10 @@ otimizacao-industrial/
 │       └── relatorio.py           # histogramas, CSV, JSON e Markdown
 ├── tests/                         # pytest: unidade, propriedade e convergência
 ├── resultados/                    # saída da execução padrão (versionada)
+├── scripts/
+│   └── gerar_relatorio_unirv.py   # relatório PDF (capa, folha de rosto, ABNT)
 ├── docs/
+│   ├── relatorio/                 # PDF do trabalho no padrão UniRV
 │   ├── contexto-da-materia.md     # resumo da disciplina (PL, transportes, filas, MC)
 │   └── modelagem-matematica.md    # derivações, comparação de modelos, erro MC
 └── .github/workflows/ci.yml       # lint + testes + execução a cada push
