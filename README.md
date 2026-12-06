@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://www.unirv.edu.br/icones2023/logo_24.png" alt="UniRV — Universidade de Rio Verde" width="280">
+</p>
+
 # Matemática Computacional — Simulação de Monte Carlo
 
 [![CI](https://github.com/joaogbrufino/otimizacao-industrial/actions/workflows/ci.yml/badge.svg)](https://github.com/joaogbrufino/otimizacao-industrial/actions/workflows/ci.yml)
