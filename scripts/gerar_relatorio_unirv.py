@@ -1,4 +1,6 @@
-"""Gera o relatório acadêmico em PDF (padrão UniRV/ABNT) com os resultados da simulação.
+"""Gera o trabalho acadêmico em PDF (ABNT, UniRV) com os resultados da simulação.
+
+Disciplina de Matemática Computacional — Bacharelado em Engenharia de Software (UniRV).
 
 Formatação conforme o Manual para Padronização de Trabalhos Acadêmicos da UniRV:
 A4, margens 3 cm (superior/esquerda) e 2 cm (inferior/direita), fonte Arial (Liberation
@@ -54,14 +56,11 @@ from otimizacao_industrial.monte_carlo.estatisticas import (
 
 # --------------------------------------------------------------------------- identificação
 INSTITUICAO = "UNIVERSIDADE DE RIO VERDE (UniRV)"
-CURSO = "PÓS-GRADUAÇÃO LATO SENSU EM ENGENHARIA INDUSTRIAL"
+CURSO = "FACULDADE DE ENGENHARIA DE SOFTWARE"
 AUTOR = "JOÃO GUILHERME BATISTA RUFINO"
-TITULO = (
-    "SIMULAÇÃO DE MONTE CARLO PARA ESTIMATIVA DO MÍNIMO DE ENTREGAS FUNCIONAIS "
-    "DE COMPONENTES DE SOFTWARE"
-)
-PROFESSOR = "Prof. Darlan Marques da Silva"
-MODULO = "Técnicas de Otimização Industrial"
+TITULO = "SIMULAÇÃO DE MONTE CARLO: ENTREGAS FUNCIONAIS DE COMPONENTES DE SOFTWARE"
+PROFESSOR = ""  # preencha, ex.: "Prof. Fulano de Tal", para exibir na folha de rosto
+DISCIPLINA = "Matemática Computacional"
 CIDADE = "RIO VERDE, GO"
 ANO = "2026"
 DATA_ACESSO = "6 dez. 2026"
@@ -125,19 +124,13 @@ def _estilos() -> dict[str, ParagraphStyle]:
             firstLineIndent=1.25 * cm,
             spaceAfter=6,
         ),
-        "corpo_sem_recuo": ParagraphStyle(
-            "corpo_sem_recuo", **base, fontSize=12, leading=18, alignment=TA_JUSTIFY, spaceAfter=6
-        ),
-        "resumo": ParagraphStyle(
-            "resumo", **base, fontSize=12, leading=14.4, alignment=TA_JUSTIFY, spaceAfter=12
-        ),
         "h1": ParagraphStyle(
             "h1",
             fontName="Arial-Bold",
-            fontSize=14,
+            fontSize=12,
             leading=18,
-            spaceBefore=24,
-            spaceAfter=24,
+            spaceBefore=18,
+            spaceAfter=12,
             keepWithNext=True,
         ),
         "h2": ParagraphStyle(
@@ -176,9 +169,6 @@ def _estilos() -> dict[str, ParagraphStyle]:
         ),
         "referencia": ParagraphStyle(
             "referencia", **base, fontSize=12, leading=14.4, alignment=TA_LEFT, spaceAfter=12
-        ),
-        "codigo": ParagraphStyle(
-            "codigo", fontName="Mono", fontSize=10, leading=13, leftIndent=0.5 * cm, spaceAfter=2
         ),
         "eq_num": ParagraphStyle("eq_num", **base, fontSize=12, leading=14, alignment=2),
         "natureza": ParagraphStyle(
@@ -414,9 +404,9 @@ class RelatorioUniRV(BaseDocTemplate):
             rightMargin=MARGEM_DIR,
             topMargin=MARGEM_SUP,
             bottomMargin=MARGEM_INF,
-            title="Simulação de Monte Carlo para estimativa do mínimo de entregas funcionais",
+            title="Simulação de Monte Carlo: entregas funcionais de componentes de software",
             author=AUTOR.title(),
-            subject=f"{MODULO} — UniRV",
+            subject=f"{DISCIPLINA} — Engenharia de Software — UniRV",
             **kw,
         )
         quadro = Frame(
@@ -505,10 +495,10 @@ class RelatorioUniRV(BaseDocTemplate):
         y = self._titulo(canvas, A4[1] - 11 * cm, 12)
         canvas.restoreState()
         natureza = Paragraph(
-            f"Trabalho apresentado ao módulo {MODULO}, da Pós-Graduação "
-            "<i>Lato Sensu</i> em Engenharia Industrial da Universidade de Rio Verde (UniRV), "
-            "como requisito parcial de avaliação do módulo.<br/><br/>"
-            f"Professor: {PROFESSOR}",
+            f"Trabalho apresentado à disciplina de {DISCIPLINA} do curso de Bacharelado "
+            "em Engenharia de Software da Universidade de Rio Verde (UniRV), como requisito "
+            "parcial para avaliação da disciplina."
+            + (f"<br/><br/>Professor(a): {PROFESSOR}" if PROFESSOR else ""),
             _estilos()["natureza"],
         )
         largura = LARGURA_UTIL - 8 * cm
@@ -537,66 +527,27 @@ def _conteudo(res, pasta: Path) -> list:
     cont = _Contador()
     conf = _num(p.confianca * 100)
     razao_var = disc.analitico.variancia / comp.analitico.variancia
+    cont_eq = [0]
 
     def P(texto: str, estilo: str = "corpo") -> Paragraph:  # noqa: N802
         return Paragraph(texto, est[estilo])
 
     def eq(latex: str, nome: str) -> Table:
-        numero = cont_eq[0] = cont_eq[0] + 1
-        return _bloco_equacao(_equacao(latex, pasta, nome), numero, est)
+        cont_eq[0] += 1
+        return _bloco_equacao(_equacao(latex, pasta, nome), cont_eq[0], est)
 
-    cont_eq = [0]
     h = []
 
     # ----- capa e folha de rosto (desenhadas nos modelos de página)
     h += [NextPageTemplate("rosto"), Spacer(1, 1), PageBreak()]
     h += [NextPageTemplate("pre"), Spacer(1, 1), PageBreak()]
 
-    # ----- resumo
-    h += [
-        P("RESUMO", "titulo_centro"),
-        P(
-            "Este trabalho resolve, por Simulação de Monte Carlo, o exercício final do módulo "
-            f"{MODULO}: estimar a quantidade mínima de entregas funcionais por ano de uma "
-            "divisão de engenharia de software, com 99% de confiança. A divisão libera em média "
-            f"{_num(p.media_modulos)} módulos de código por ano (distribuição normal, desvio-"
-            f"padrão de {_num(p.desvio_modulos)}), e cada módulo gera entregas segundo uma "
-            f"distribuição de Poisson com taxa de {_num(p.taxa_entregas)} por ano. Foram "
-            f"realizadas {_num(p.n_simulacoes)} simulações em Python, com dois modelos de "
-            "agregação: o método da disciplina, que multiplica o número de módulos por um único "
-            "sorteio de Poisson, e um modelo composto, que soma as entregas de módulos "
-            "independentes. O mínimo estimado com 99% de confiança foi de "
-            f"{_num(comp.minimo_garantido)} entregas por ano no modelo composto e de "
-            f"{_num(disc.minimo_garantido)} no método da disciplina. Os dois resultados foram "
-            "validados contra a solução analítica exata, com diferenças inferiores ao erro de "
-            "Monte Carlo. A comparação mostra que a hipótese de correlação entre os módulos "
-            "altera fortemente a resposta, o que reforça a importância de verificar a "
-            "independência das variáveis antes de simular.",
-            "resumo",
-        ),
-        P(
-            "<b>Palavras-chave:</b> simulação de Monte Carlo; distribuição de Poisson; "
-            "nível de confiança; Python; engenharia de software.",
-            "resumo",
-        ),
-        PageBreak(),
-    ]
-
     # ----- sumário
     toc = TableOfContents()
     toc.dotsMinLevel = 0
     toc.levelStyles = [
-        ParagraphStyle(
-            "toc1", fontName="Arial-Bold", fontSize=12, leading=18, leftIndent=0, firstLineIndent=0
-        ),
-        ParagraphStyle(
-            "toc2",
-            fontName="Arial",
-            fontSize=12,
-            leading=18,
-            leftIndent=0.6 * cm,
-            firstLineIndent=0,
-        ),
+        ParagraphStyle("toc1", fontName="Arial-Bold", fontSize=12, leading=18),
+        ParagraphStyle("toc2", fontName="Arial", fontSize=12, leading=18, leftIndent=0.6 * cm),
     ]
     h += [P("SUMÁRIO", "titulo_centro"), toc, NextPageTemplate("texto"), PageBreak()]
 
@@ -604,85 +555,37 @@ def _conteudo(res, pasta: Path) -> list:
     h += [
         P("1 INTRODUÇÃO", "h1"),
         P(
-            "A Simulação de Monte Carlo permite estudar sistemas sujeitos à incerteza ao "
-            "repetir, milhares de vezes, um experimento aleatório que representa o problema "
-            "real. Em vez de uma única estimativa pontual, o método fornece a distribuição "
-            "completa dos resultados possíveis e a probabilidade associada a cada um, "
-            "informação essencial para decisões que exigem um nível de confiança definido."
+            "A Simulação de Monte Carlo é uma técnica que resolve problemas com incerteza "
+            "repetindo muitas vezes um experimento aleatório. Cada repetição sorteia valores "
+            "para as variáveis de entrada segundo suas distribuições de probabilidade, e o "
+            "conjunto de resultados mostra não só o valor esperado, mas também a chance de "
+            "cada cenário acontecer (METROPOLIS; ULAM, 1949)."
         ),
         P(
-            "O módulo de Técnicas de Otimização Industrial apresentou a técnica em planilha "
-            "eletrônica, com exemplos como o dimensionamento da compra de óleo lubrificante "
-            "para um conjunto de máquinas com 95% de confiança. O último exercício do material "
-            "transpõe o mesmo raciocínio para a engenharia de software: a divisão SX libera, em "
-            f"média, {_num(p.media_modulos)} módulos de código por ano, com desvio-padrão de "
-            f"{_num(p.desvio_modulos)} módulos (distribuição normal), e cada módulo gera "
-            f"{_num(p.taxa_entregas)} entregas funcionais por ano segundo uma distribuição de "
-            "Poisson."
-        ),
-        P(
-            "O objetivo deste trabalho é estimar, com "
+            f"Este trabalho, da disciplina de {DISCIPLINA}, resolve o exercício "
+            "“Simulação de Entrega de Componentes de Software”. O objetivo é estimar, com "
             f"{_num(p.n_simulacoes)} simulações, a quantidade mínima de entregas funcionais "
-            f"por ano que a divisão realiza com {conf}% de confiança. Como objetivos "
-            "específicos, buscou-se: (i) implementar a simulação em Python, de forma "
-            "reprodutível e testada; (ii) apresentar média, variância e histogramas de cada "
-            "variável; (iii) validar o resultado contra a solução analítica exata; e "
-            "(iv) discutir o efeito da hipótese de independência entre os módulos."
+            f"que uma divisão de engenharia de software realiza por ano com {conf}% de "
+            "confiança. A simulação foi implementada em Python, e os resultados são "
+            "apresentados com média, variância, histogramas e a resposta final ao problema."
         ),
     ]
 
-    # ----- 2 fundamentação
+    # ----- 2 problema
     h += [
-        P("2 FUNDAMENTAÇÃO TEÓRICA", "h1"),
-        P("2.1 Simulação de Monte Carlo", "h2"),
+        P("2 DESCRIÇÃO DO PROBLEMA", "h1"),
         P(
-            "O método foi sistematizado por Metropolis e Ulam (1949), a partir de estudos do "
-            "Projeto Manhattan sobre a difusão de nêutrons. A ideia central é substituir um "
-            "cálculo probabilístico difícil por um grande número de sorteios das variáveis de "
-            "entrada, a partir dos quais se estimam médias, variâncias e quantis da variável de "
-            "saída. A qualidade da simulação depende da escolha adequada das distribuições, do "
-            "número de iterações (o material da disciplina sugere 10.000) e da verificação da "
-            "independência entre as variáveis (SILVA, 2026)."
-        ),
-        P("2.2 Distribuições de probabilidade utilizadas", "h2"),
-        P(
-            "A distribuição normal descreve grandezas contínuas que oscilam simetricamente em "
-            "torno de uma média µ com desvio-padrão σ. A distribuição de Poisson modela a "
-            "contagem de eventos independentes em um intervalo, com taxa média λ; uma "
-            "propriedade característica é que sua média e sua variância são ambas iguais a λ. "
-            "Outra propriedade, decisiva neste trabalho, é a aditividade: a soma de variáveis de "
-            "Poisson independentes também segue uma Poisson, com taxa igual à soma das taxas."
-        ),
-        P("2.3 Nível de confiança e quantil", "h2"),
-        P(
-            "Para afirmar que a divisão realiza <i>pelo menos</i> t entregas com 99% de "
-            "confiança, procura-se o valor t tal que a probabilidade de o total T ser maior ou "
-            "igual a t seja de, no mínimo, 0,99. Esse valor é o quantil de 1% da distribuição "
-            f"de T, definido na Equação 1, em que F{SUB_T} é a função de distribuição "
-            "acumulada e α&nbsp;=&nbsp;1&nbsp;−&nbsp;0,99&nbsp;=&nbsp;0,01."
-        ),
-        eq(r"t_{0{,}99} = \min\{\, t : F_T(t) \geq \alpha \,\}", "quantil"),
-        P(
-            "Na simulação, o quantil é obtido como na planilha da disciplina: os resultados "
-            "são ordenados e lê-se a posição n × α, arredondada para cima, ou seja, a "
-            f"{p.posicao_quantil}ª menor das "
-            f"{_num(p.n_simulacoes)} simulações. No exemplo do óleo, com 95% de confiança e "
-            "cauda direita, a aula ordenou do maior para o menor e leu a 500ª posição."
-        ),
-    ]
-
-    # ----- 3 metodologia
-    h += [
-        P("3 METODOLOGIA", "h1"),
-        P("3.1 Modelagem do problema", "h2"),
-        P(
-            "O Quadro 1 resume as variáveis aleatórias do problema. O número de módulos foi "
-            "arredondado para inteiro, já que módulos são contáveis, o que acrescenta 1/12 à "
-            "variância da normal, efeito desprezível."
+            f"A divisão SX libera, em média, {_num(p.media_modulos)} módulos de código por ano, "
+            f"com desvio-padrão de {_num(p.desvio_modulos)} módulos, segundo uma distribuição "
+            f"normal. Cada módulo gera, em média, {_num(p.taxa_entregas)} entregas funcionais "
+            "por ano (subcomponentes, <i>endpoints</i> ou funcionalidades), segundo uma "
+            "distribuição de Poisson. A gerência de produto quer saber qual é a quantidade "
+            f"mínima de entregas por ano considerando um nível de confiança de {conf}%. O "
+            "Quadro 1 resume as variáveis do problema."
         ),
         _ilustracao(
             "Quadro",
-            "Variáveis aleatórias do problema",
+            "Variáveis do problema",
             _quadro(
                 [
                     ["Variável", "Significado", "Distribuição"],
@@ -704,13 +607,39 @@ def _conteudo(res, pasta: Path) -> list:
             est,
             cont,
         ),
-        P("3.2 Modelos de agregação", "h2"),
+    ]
+
+    # ----- 3 modelagem
+    h += [
+        P("3 MODELAGEM MATEMÁTICA", "h1"),
+        P("3.1 Distribuições utilizadas", "h2"),
         P(
-            "O enunciado admite duas leituras para combinar N e X. A primeira reproduz o "
-            "procedimento da planilha usado em aula (coluna “=B2*C2”): em cada iteração "
-            "sorteiam-se um valor de N e um único valor de X, e o total é o produto "
-            "(Equação 2). Implicitamente, todos os módulos do ano produzem o mesmo número de "
-            "entregas, isto é, há correlação perfeita entre eles."
+            "A distribuição normal representa grandezas contínuas que variam de forma "
+            "simétrica em torno da média µ, com dispersão medida pelo desvio-padrão σ. A "
+            "distribuição de Poisson representa contagens de eventos, como o número de "
+            "entregas, e tem média e variância iguais à taxa λ. Ela também é aditiva: a soma de "
+            "variáveis de Poisson independentes continua sendo uma Poisson, com taxa igual à "
+            "soma das taxas."
+        ),
+        P(f"3.2 Mínimo com {conf}% de confiança", "h2"),
+        P(
+            "Dizer que a divisão realiza <i>pelo menos</i> t entregas com 99% de confiança "
+            "significa que apenas 1% dos cenários fica abaixo de t. Esse valor é o quantil de "
+            f"1% do total T (Equação 1), em que F{SUB_T} é a função de distribuição acumulada "
+            "e α&nbsp;=&nbsp;0,01."
+        ),
+        eq(r"t_{0{,}99} = \min\{\, t : F_T(t) \geq \alpha \,\}", "quantil"),
+        P(
+            "Na prática, basta ordenar os resultados das simulações do menor para o maior e "
+            f"ler a posição {_num(p.n_simulacoes)} × 0,01 = {p.posicao_quantil}, o mesmo "
+            "procedimento usado em aula na planilha eletrônica."
+        ),
+        P("3.3 Como combinar módulos e entregas", "h2"),
+        P(
+            "O enunciado permite duas formas de calcular o total anual. Na primeira, que "
+            "reproduz a planilha vista em aula (coluna “=B2*C2”), cada simulação sorteia um "
+            "número de módulos N e um único valor de entregas X, e o total é o produto "
+            "(Equação 2). Isso supõe que todos os módulos do ano produzem a mesma quantidade."
         ),
         eq(
             r"T = N \cdot X, \qquad \mathrm{Var}[T] = \sigma^2\lambda + \sigma^2\lambda^2 "
@@ -718,51 +647,47 @@ def _conteudo(res, pasta: Path) -> list:
             "modelo_a",
         ),
         P(
-            f"A segunda leitura considera que cada módulo i gera X{SUB_I} entregas de forma "
-            "independente. Pela propriedade aditiva da Poisson, a soma condicionada ao número "
-            "de módulos é uma Poisson de taxa λN (Equação 3). Isso permite simular cada "
+            f"Na segunda, chamada aqui de modelo composto, cada módulo i gera X{SUB_I} entregas "
+            "de forma independente, e o total é a soma de todos eles. Pela propriedade aditiva, "
+            "essa soma é uma Poisson com taxa λN (Equação 3), o que permite simular cada "
             "iteração com um único sorteio, em vez de somar cerca de 50.000 valores."
         ),
-        eq(r"T = \sum_{i=1}^{N} X_i, \qquad T \mid N \sim \mathrm{Poisson}(\lambda N)", "modelo_b"),
-        P(
-            "Pela lei da variância total, a variância do modelo composto decompõe-se em uma "
-            "parcela devida à aleatoriedade da Poisson e outra devida à incerteza no número de "
-            "módulos (Equação 4)."
-        ),
         eq(
-            r"\mathrm{Var}[T] = E[\mathrm{Var}(T \mid N)] + \mathrm{Var}(E[T \mid N]) "
-            r"= \lambda\mu + \lambda^2\sigma^2",
-            "var_total",
+            r"T = \sum_{i=1}^{N} X_i, \qquad T \mid N \sim \mathrm{Poisson}(\lambda N), "
+            r"\qquad \mathrm{Var}[T] = \lambda\mu + \lambda^2\sigma^2",
+            "modelo_b",
         ),
-        P("3.3 Implementação computacional", "h2"),
         P(
-            "A simulação foi implementada em Python com as bibliotecas NumPy "
-            "(HARRIS <i>et al.</i>, 2020), SciPy (VIRTANEN <i>et al.</i>, 2020) e Matplotlib, "
-            "em um projeto organizado "
-            "em camadas: parâmetros validados, modelos de simulação (padrão de projeto "
-            "<i>Strategy</i>), estatísticas, solução analítica, orquestração e relatórios. O "
-            "gerador pseudoaleatório usa semente fixa (42), o que torna os resultados "
-            "reprodutíveis, e os dois modelos compartilham a mesma amostra de módulos, de modo "
-            "que a diferença entre eles reflete apenas a hipótese de modelagem. O Quadro 2 "
-            "relaciona cada etapa da planilha da disciplina à sua implementação."
+            "As duas formas têm a mesma média, λµ = 1.750.000 entregas por ano, mas "
+            "variâncias muito diferentes, como mostram os resultados."
+        ),
+    ]
+
+    # ----- 4 implementação
+    h += [
+        P("4 IMPLEMENTAÇÃO EM PYTHON", "h1"),
+        P(
+            "A simulação foi desenvolvida em Python com as bibliotecas NumPy "
+            "(HARRIS <i>et al.</i>, 2020), SciPy (VIRTANEN <i>et al.</i>, 2020) e Matplotlib. "
+            "O código separa parâmetros, modelos de simulação, cálculos estatísticos e geração "
+            "de gráficos. A semente do gerador aleatório é fixa (42), então qualquer pessoa "
+            "obtém exatamente os mesmos números ao rodar o programa. O Quadro 2 mostra como "
+            "cada passo da planilha usada em aula foi traduzido para o código."
         ),
         _ilustracao(
             "Quadro",
-            "Correspondência entre a planilha da disciplina e o código Python",
+            "Correspondência entre a planilha e o código Python",
             _quadro(
                 [
-                    ["Etapa na planilha (aula)", "Implementação em Python"],
+                    ["Passo na planilha", "Código em Python"],
                     [
-                        "Análise de Dados &gt; Geração de número aleatório (Normal e Poisson)",
-                        "rng.normal e rng.poisson (gerador PCG64 do NumPy)",
+                        "Geração de números aleatórios (Normal e Poisson)",
+                        "rng.normal e rng.poisson (NumPy)",
                     ],
                     ["Total por linha: =B2*C2", "ModeloDisciplina.simular"],
-                    ["=MÉDIA, =VAR.A, =MÍNIMO, =MÁXIMO", "resumir (variância amostral, n − 1)"],
-                    [
-                        "Histograma em blocos de largura fixa",
-                        "blocos_histograma e tabela_frequencia",
-                    ],
-                    ["Classificar e ler a 100ª posição", "quantil_inferior"],
+                    ["=MÉDIA, =VAR.A, =MÍNIMO, =MÁXIMO", "função resumir"],
+                    ["Histograma em blocos", "blocos_histograma e tabela_frequencia"],
+                    ["Classificar e ler a 100ª posição", "função quantil_inferior"],
                 ],
                 [8 * cm, 8 * cm],
                 est,
@@ -771,40 +696,39 @@ def _conteudo(res, pasta: Path) -> list:
             cont,
         ),
         P(
-            "O código, os testes automatizados (52 casos, com cerca de 98% de cobertura) e "
-            f"os resultados estão disponíveis no repositório do projeto ({REPOSITORIO})."
-        ),
-        P("3.4 Validação", "h2"),
-        P(
-            "Para verificar a simulação de forma independente, a distribuição exata de T foi "
-            "calculada sem sorteios, condicionando em X no método da disciplina e em N no "
-            "modelo composto (mistura normal-Poisson). O quantil exato foi obtido por busca "
-            "binária sobre a função de distribuição acumulada. O erro de Monte Carlo do quantil "
-            "simulado foi estimado por <i>bootstrap</i> com 1.000 reamostras."
+            "Para conferir se o programa está correto, o resultado simulado foi comparado com "
+            "o valor exato calculado pelas fórmulas da Seção 3, sem sorteios. O projeto também "
+            "tem 52 testes automatizados. O código completo está disponível em "
+            f"{REPOSITORIO} (RUFINO, {ANO})."
         ),
     ]
 
-    # ----- 4 resultados
+    # ----- 5 resultados
     h += [
-        P("4 RESULTADOS E DISCUSSÃO", "h1"),
-        P("4.1 Quantidade de módulos liberados", "h2"),
+        P("5 RESULTADOS", "h1"),
+        P("5.1 Módulos liberados e entregas por módulo", "h2"),
         P(
-            f"A Tabela 1 resume as {_num(p.n_simulacoes)} realizações de N. A média e o "
-            "desvio-padrão simulados reproduzem os parâmetros do enunciado, e o histograma da "
-            "Figura 1 tem o formato simétrico esperado para a distribuição normal."
+            "A Tabela 1 resume as duas variáveis de entrada. Os valores simulados ficam "
+            "próximos dos parâmetros do enunciado: a média de módulos é praticamente 50.000, "
+            "e as entregas por módulo têm média e variância próximas de 35, como esperado "
+            "para uma Poisson. As Figuras 1 e 2 mostram os histogramas."
         ),
         _ilustracao(
             "Tabela",
-            "Estatísticas da quantidade de módulos liberados por ano",
+            "Estatísticas das variáveis de entrada simuladas",
             _tabela_abnt(
                 [
-                    ["Estatística", "Valor simulado", "Valor teórico"],
-                    ["Média", _num(rm.media, 2), _num(p.media_modulos, 2)],
-                    ["Variância amostral", _num(rm.variancia, 2), _num(p.desvio_modulos**2, 2)],
-                    ["Desvio-padrão", _num(rm.desvio_padrao, 2), _num(p.desvio_modulos, 2)],
-                    ["Mínimo / máximo", f"{_num(rm.minimo)} / {_num(rm.maximo)}", "–"],
+                    ["Estatística", "Módulos por ano (N)", "Entregas por módulo (X)"],
+                    ["Média", _num(rm.media, 2), _num(rx.media, 4)],
+                    ["Variância amostral", _num(rm.variancia, 2), _num(rx.variancia, 4)],
+                    ["Desvio-padrão", _num(rm.desvio_padrao, 2), _num(rx.desvio_padrao, 4)],
+                    [
+                        "Mínimo / máximo",
+                        f"{_num(rm.minimo)} / {_num(rm.maximo)}",
+                        f"{_num(rx.minimo)} / {_num(rx.maximo)}",
+                    ],
                 ],
-                [6 * cm, 5 * cm, 5 * cm],
+                [5.4 * cm, 5.3 * cm, 5.3 * cm],
                 est,
             ),
             est,
@@ -812,139 +736,51 @@ def _conteudo(res, pasta: Path) -> list:
         ),
         _ilustracao(
             "Figura",
-            "Histograma simples da quantidade de módulos liberados por ano",
+            "Histograma da quantidade de módulos liberados por ano",
             _fig_modulos(res, pasta),
             est,
             cont,
         ),
-        P("4.2 Entregas funcionais por módulo", "h2"),
-        P(
-            "A Tabela 2 confirma a propriedade da Poisson: média e variância simuladas ficam "
-            f"ambas próximas de λ = {_num(p.taxa_entregas)}. A Figura 2 mostra a distribuição "
-            "discreta, levemente assimétrica à direita."
-        ),
-        _ilustracao(
-            "Tabela",
-            "Estatísticas das entregas funcionais por módulo",
-            _tabela_abnt(
-                [
-                    ["Estatística", "Valor simulado", "Valor teórico"],
-                    ["Média", _num(rx.media, 4), _num(p.taxa_entregas, 4)],
-                    ["Variância amostral", _num(rx.variancia, 4), _num(p.taxa_entregas, 4)],
-                    ["Desvio-padrão", _num(rx.desvio_padrao, 4), _num(np.sqrt(p.taxa_entregas), 4)],
-                    ["Mínimo / máximo", f"{_num(rx.minimo)} / {_num(rx.maximo)}", "–"],
-                ],
-                [6 * cm, 5 * cm, 5 * cm],
-                est,
-            ),
-            est,
-            cont,
-        ),
         _ilustracao(
             "Figura",
-            "Histograma simples das entregas funcionais por módulo",
+            "Histograma das entregas funcionais por módulo",
             _fig_entregas(res, pasta),
             est,
             cont,
         ),
-        P("4.3 Total de entregas e mínimo com 99% de confiança", "h2"),
+        P("5.2 Total de entregas e mínimo com 99% de confiança", "h2"),
         P(
-            "A Tabela 3 apresenta a resposta ao problema. Pelo método da disciplina, a divisão "
-            f"realiza pelo menos <b>{_num(disc.minimo_garantido)}</b> entregas funcionais por ano "
-            f"com {conf}% de confiança; pelo modelo composto, o mínimo é de "
-            f"<b>{_num(comp.minimo_garantido)}</b>. Nas duas abordagens, exatamente "
-            f"{_num(comp.confianca_empirica * 100, 2)}% das simulações ficaram iguais ou acima "
-            "do valor indicado."
+            "A Tabela 2 traz a resposta ao problema. Pelo método da planilha, a divisão "
+            f"realiza pelo menos <b>{_num(disc.minimo_garantido)}</b> entregas funcionais por "
+            f"ano com {conf}% de confiança. Pelo modelo composto, o mínimo é "
+            f"<b>{_num(comp.minimo_garantido)}</b>. Nos dois casos, o valor simulado ficou "
+            "muito próximo do valor exato, com diferença menor que o erro esperado da "
+            "simulação."
         ),
         _ilustracao(
             "Tabela",
-            "Total anual de entregas funcionais nos dois modelos",
+            "Total anual de entregas funcionais",
             _tabela_abnt(
                 [
-                    ["Estatística", "Método da disciplina", "Modelo composto"],
+                    ["Estatística", "Método da planilha", "Modelo composto"],
                     ["Média", _num(disc.resumo_total.media), _num(comp.resumo_total.media)],
-                    [
-                        "Variância amostral",
-                        _num(disc.resumo_total.variancia),
-                        _num(comp.resumo_total.variancia),
-                    ],
                     [
                         "Desvio-padrão",
                         _num(disc.resumo_total.desvio_padrao),
                         _num(comp.resumo_total.desvio_padrao),
                     ],
                     [
-                        "Mínimo / máximo simulados",
-                        f"{_num(disc.resumo_total.minimo)} / {_num(disc.resumo_total.maximo)}",
-                        f"{_num(comp.resumo_total.minimo)} / {_num(comp.resumo_total.maximo)}",
-                    ],
-                    [
-                        f"<b>Mínimo com {conf}% de confiança</b>",
+                        f"<b>Mínimo com {conf}% (simulado)</b>",
                         f"<b>{_num(disc.minimo_garantido)}</b>",
                         f"<b>{_num(comp.minimo_garantido)}</b>",
                     ],
-                ],
-                [5.6 * cm, 5.2 * cm, 5.2 * cm],
-                est,
-            ),
-            est,
-            cont,
-        ),
-        P(
-            "As Figuras 3 e 4 trazem os histogramas em blocos do total anual. A área em cinza "
-            f"corresponde às {_num(p.alfa * 100)}% simulações mais desfavoráveis, e a linha "
-            "tracejada marca o mínimo garantido."
-        ),
-        _ilustracao(
-            "Figura",
-            "Histograma em blocos do total anual de entregas: método da disciplina",
-            _fig_total(res, "disciplina", COR_DISCIPLINA, pasta),
-            est,
-            cont,
-        ),
-        _ilustracao(
-            "Figura",
-            "Histograma em blocos do total anual de entregas: modelo composto",
-            _fig_total(res, "composto", COR_COMPOSTO, pasta),
-            est,
-            cont,
-        ),
-        P("4.4 Validação dos resultados", "h2"),
-        P(
-            "A Tabela 4 compara os valores simulados com a solução analítica exata. Nos dois "
-            "modelos, a diferença entre o quantil simulado e o exato é menor que o erro de "
-            "Monte Carlo estimado, o que confirma que a implementação está correta. No modelo "
-            "composto, o erro-padrão teórico do quantil, aproximadamente 266 entregas, é "
-            "praticamente igual ao estimado por <i>bootstrap</i>."
-        ),
-        _ilustracao(
-            "Tabela",
-            "Comparação entre a simulação e a solução analítica exata",
-            _tabela_abnt(
-                [
-                    ["Indicador", "Método da disciplina", "Modelo composto"],
                     [
-                        "Variância exata",
-                        _num(disc.analitico.variancia),
-                        _num(comp.analitico.variancia),
-                    ],
-                    [
-                        f"Mínimo exato ({conf}%)",
+                        f"Mínimo com {conf}% (valor exato)",
                         _num(disc.analitico.quantil_exato),
                         _num(comp.analitico.quantil_exato),
                     ],
                     [
-                        f"Mínimo simulado ({conf}%)",
-                        _num(disc.minimo_garantido),
-                        _num(comp.minimo_garantido),
-                    ],
-                    [
-                        "Diferença relativa",
-                        f"{_num(disc.erro_relativo_analitico * 100, 2)}%",
-                        f"{_num(comp.erro_relativo_analitico * 100, 2)}%",
-                    ],
-                    [
-                        "Erro de Monte Carlo (bootstrap)",
+                        "Erro da simulação",
                         f"± {_num(disc.erro_padrao_minimo)}",
                         f"± {_num(comp.erro_padrao_minimo)}",
                     ],
@@ -955,59 +791,68 @@ def _conteudo(res, pasta: Path) -> list:
             est,
             cont,
         ),
-        P("4.5 Discussão: o papel da correlação entre módulos", "h2"),
         P(
-            "Os dois modelos têm a mesma média, de 1.750.000 entregas por ano, mas a variância "
-            f"do método da disciplina é cerca de {_num(razao_var)} vezes maior. A explicação "
-            "aparece ao generalizar o problema com uma correlação ρ entre as entregas de módulos "
-            "diferentes (Equação 5)."
+            "As Figuras 3 e 4 mostram os histogramas em blocos do total anual. A parte cinza "
+            f"são os {_num(p.alfa * 100)}% piores cenários, e a linha tracejada marca o "
+            "mínimo garantido."
+        ),
+        _ilustracao(
+            "Figura",
+            "Total anual de entregas pelo método da planilha",
+            _fig_total(res, "disciplina", COR_DISCIPLINA, pasta),
+            est,
+            cont,
+        ),
+        _ilustracao(
+            "Figura",
+            "Total anual de entregas pelo modelo composto",
+            _fig_total(res, "composto", COR_COMPOSTO, pasta),
+            est,
+            cont,
+        ),
+        P("5.3 Por que os dois resultados são diferentes", "h2"),
+        P(
+            "A variância do método da planilha é cerca de "
+            f"{_num(razao_var)} vezes maior que a do modelo composto. Isso acontece porque "
+            "multiplicar N por um único sorteio equivale a supor correlação total entre os "
+            "módulos: se um módulo produz pouco, todos produzem pouco. A Equação 4 mostra a "
+            "variância da soma com uma correlação ρ entre módulos: com ρ = 0 obtém-se o "
+            "modelo composto e, com ρ = 1, o método da planilha."
         ),
         eq(
             r"\mathrm{Var}\left(\sum_{i=1}^{n} X_i\right) = n\lambda + n(n-1)\rho\lambda",
             "correlacao",
         ),
         P(
-            "Com ρ = 0, obtém-se o modelo composto; com ρ = 1, a variância vale n²λ, que é o "
-            "caso do método da disciplina. Multiplicar N por um único sorteio de Poisson "
-            "equivale, portanto, a supor que todos os módulos produzem igualmente no ano, como "
-            "se um fator comum, a exemplo da equipe, da tecnologia ou dos prazos, afetasse a "
-            "divisão inteira. A Figura 5 mostra os dois modelos na mesma escala."
+            "A Figura 5 coloca os dois modelos na mesma escala. O modelo composto fica "
+            "concentrado perto de 1,75 milhão, enquanto o método da planilha se espalha "
+            "por uma faixa muito maior."
         ),
         _ilustracao(
             "Figura",
-            "Comparação do total anual de entregas nos dois modelos, na mesma escala",
+            "Comparação dos dois modelos na mesma escala",
             _fig_comparacao(res, pasta),
             est,
             cont,
         ),
-        P(
-            "Do ponto de vista gerencial, se a produtividade dos módulos varia de forma "
-            "independente, a divisão pode se comprometer com cerca de "
-            f"{_num(comp.minimo_garantido)} entregas por ano. O valor do método da disciplina, de "
-            f"{_num(disc.minimo_garantido)}, funciona como piso conservador para o cenário "
-            "extremo de correlação total. Na prática, o valor real tende a ficar entre os dois, "
-            "conforme o grau de dependência entre os módulos, que pode ser estimado a partir do "
-            "histórico de produtividade da empresa."
-        ),
     ]
 
-    # ----- 5 conclusão
+    # ----- 6 conclusão
     h += [
-        P("5 CONCLUSÃO", "h1"),
+        P("6 CONCLUSÃO", "h1"),
         P(
-            f"Com {_num(p.n_simulacoes)} simulações de Monte Carlo, estimou-se que a divisão SX "
-            f"realiza no mínimo {_num(comp.minimo_garantido)} entregas funcionais por ano com "
-            f"{conf}% de confiança, considerando módulos independentes, e "
-            f"{_num(disc.minimo_garantido)} pelo procedimento da planilha da disciplina. Ambos os "
-            "valores coincidem com a solução analítica exata dentro do erro de Monte Carlo."
+            f"Com {_num(p.n_simulacoes)} simulações de Monte Carlo, conclui-se que a divisão "
+            f"SX realiza no mínimo <b>{_num(comp.minimo_garantido)}</b> entregas funcionais "
+            f"por ano com {conf}% de confiança, considerando que cada módulo produz de forma "
+            "independente. Seguindo exatamente o procedimento da planilha vista em aula, o "
+            f"mínimo é de <b>{_num(disc.minimo_garantido)}</b> entregas por ano, um valor mais "
+            "conservador."
         ),
         P(
-            "A implementação em Python reproduziu cada etapa vista em aula e acrescentou "
-            "reprodutibilidade, testes automatizados e verificação analítica. O principal "
-            "aprendizado é que a resposta depende fortemente da hipótese sobre a correlação "
-            "entre as variáveis: a mesma média pode esconder riscos muito diferentes. Como "
-            "trabalho futuro, sugere-se estimar a correlação real entre módulos com dados "
-            "históricos e incorporá-la à simulação."
+            "A diferença entre os dois resultados mostra que, antes de simular, é importante "
+            "verificar se as variáveis são independentes, pois a mesma média pode esconder "
+            "riscos muito diferentes. A implementação em Python reproduziu os passos da "
+            "planilha e permitiu conferir o resultado com o valor exato."
         ),
     ]
 
@@ -1021,25 +866,14 @@ def _conteudo(res, pasta: Path) -> list:
             "referencia",
         ),
         P(
-            "JUSTI, J.; SILVA, T. P. V. <b>Manual para padronização de trabalhos de graduação e "
-            "pós-graduação lato sensu e stricto sensu</b>. Rio Verde: UniRV, 2016.",
-            "referencia",
-        ),
-        P(
             "METROPOLIS, N.; ULAM, S. The Monte Carlo method. <b>Journal of the American "
             "Statistical Association</b>, Alexandria, v. 44, n. 247, p. 335-341, 1949.",
             "referencia",
         ),
         P(
             f"RUFINO, J. G. B. <b>otimizacao-industrial</b>: simulação de Monte Carlo para "
-            f"entregas de componentes de software. [S. l.]: GitHub, {ANO}. Disponível em: "
-            f"{REPOSITORIO}. Acesso em: {DATA_ACESSO}.",
-            "referencia",
-        ),
-        P(
-            f"SILVA, D. M. <b>Módulo</b>: técnicas de otimização industrial. Rio Verde: "
-            f"Universidade de Rio Verde, {ANO}. 158 slides. Notas de aula da Pós-Graduação "
-            "<i>Lato Sensu</i> em Engenharia Industrial.",
+            f"entregas de componentes de software. [<i>S. l.</i>]: GitHub, {ANO}. Disponível "
+            f"em: {REPOSITORIO}. Acesso em: {DATA_ACESSO}.",
             "referencia",
         ),
         P(
@@ -1047,28 +881,6 @@ def _conteudo(res, pasta: Path) -> list:
             "computing in Python. <b>Nature Methods</b>, New York, v. 17, p. 261-272, 2020.",
             "referencia",
         ),
-    ]
-
-    # ----- apêndice
-    h += [
-        PageBreak(),
-        P("APÊNDICE A – EXECUÇÃO DO CÓDIGO", "h1_sem"),
-        P(
-            "Os comandos a seguir reproduzem integralmente os resultados deste trabalho.",
-            "corpo_sem_recuo",
-        ),
-        Spacer(1, 4),
-        *[
-            P(linha.replace(" ", "&nbsp;"), "codigo")
-            for linha in [
-                f"git clone {REPOSITORIO}.git",
-                "cd otimizacao-industrial",
-                'pip install -e ".[dev,pdf]"',
-                "monte-carlo-entregas            # 10.000 simulações, 99%, semente 42",
-                "pytest                          # 52 testes automatizados",
-                "python scripts/gerar_relatorio_unirv.py   # gera este PDF",
-            ]
-        ],
     ]
     return h
 
