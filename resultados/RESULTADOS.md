@@ -8,9 +8,9 @@
 | Abordagem | Mínimo de entregas funcionais/ano com 99% de confiança |
 |-----------|------------------------------:|
 | Método da disciplina (`T = N × X`, como na planilha) | **1.102.662** |
-| Modelo composto (módulos independentes) | **1.733.045** |
+| Modelo composto (módulos independentes) | **1.733.006** |
 
-Com 99% de confiança, a divisão SX entrega **pelo menos 1.733.045
+Com 99% de confiança, a divisão SX entrega **pelo menos 1.733.006
 entregas funcionais por ano** quando cada módulo produz de forma independente (modelo
 composto). Pelo procedimento da planilha usado em aula, que multiplica os módulos por um
 único sorteio de Poisson, o mínimo é **1.102.662**. A diferença vem da
@@ -38,8 +38,8 @@ Na Poisson, média e variância coincidem (λ = 35); a simulação confirma.
 
 | Modelo | Média | Variância (VAR.A) | Desvio-padrão | Mínimo (99%) | Erro MC (bootstrap) | Quantil exato | Desvio vs exato |
 |--------|------:|------------------:|--------------:|-----------------:|--------------------:|--------------:|----------------:|
-| Método da disciplina (T = N × X) | 1.752.080 | 86.442.187.152 | 294.011 | **1.102.662** | ± 8.266 | 1.099.582 | 0,28% |
-| Modelo composto (T = ΣXᵢ, i = 1…N) | 1.749.926 | 50.986.654 | 7.140 | **1.733.045** | ± 271 | 1.733.429 | -0,02% |
+| Método da disciplina (T = N × X) | 1.752.080 | 86.442.187.152 | 294.011 | **1.102.662** | ± 8.092 | 1.099.582 | 0,28% |
+| Modelo composto (T = ΣXᵢ, i = 1…N) | 1.749.924 | 51.329.705 | 7.164 | **1.733.006** | ± 331 | 1.733.429 | -0,02% |
 
 O "quantil exato" é calculado sem simulação (ver `analitico.py`) e serve como prova real
 de que o código está correto: o mínimo simulado fica dentro do erro de Monte Carlo.

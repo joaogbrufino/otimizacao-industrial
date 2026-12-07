@@ -36,7 +36,7 @@
         "maximo": 2846181.0
       },
       "minimo_garantido": 1102662.0,
-      "erro_padrao_bootstrap": 8266.426374040746,
+      "erro_padrao_bootstrap": 8091.6079555723445,
       "confianca_empirica": 0.9901,
       "analitico": {
         "modelo": "disciplina",
@@ -52,22 +52,22 @@
       "descricao": "Modelo composto: T = X₁ + … + X_N (módulos independentes)",
       "entregas_por_modulo": {
         "n": 10000,
-        "media": 34.999968665957205,
-        "variancia": 0.0007167064420517302,
-        "desvio_padrao": 0.02677137355556734,
-        "minimo": 34.8991225428187,
-        "maximo": 35.096425090019295
+        "media": 34.999917521056204,
+        "variancia": 0.0007036394200229156,
+        "desvio_padrao": 0.026526202517942812,
+        "minimo": 34.8894528373241,
+        "maximo": 35.09592988353944
       },
       "total_entregas": {
         "n": 10000,
-        "media": 1749926.4575,
-        "variancia": 50986653.70316406,
-        "desvio_padrao": 7140.493939719021,
-        "minimo": 1718207.0,
-        "maximo": 1776744.0
+        "media": 1749924.0077,
+        "variancia": 51329705.086549364,
+        "desvio_padrao": 7164.475213618187,
+        "minimo": 1719986.0,
+        "maximo": 1778714.0
       },
-      "minimo_garantido": 1733045.0,
-      "erro_padrao_bootstrap": 271.21853447809286,
+      "minimo_garantido": 1733006.0,
+      "erro_padrao_bootstrap": 330.511298199074,
       "confianca_empirica": 0.9901,
       "analitico": {
         "modelo": "composto",
@@ -77,7 +77,7 @@
         "quantil_exato": 1733429,
         "quantil_aprox_normal": 1733427.3057458897
       },
-      "erro_relativo_vs_exato": -0.0002215262349943378
+      "erro_relativo_vs_exato": -0.00024402499323595024
     }
   }
 }
