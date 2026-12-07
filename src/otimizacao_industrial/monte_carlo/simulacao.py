@@ -59,6 +59,9 @@ def executar_simulacao(
     entre os modelos reflita apenas a hipótese de modelagem, não o ruído amostral de ``N``.
     """
     rng = np.random.default_rng(params.semente)
+    # O bootstrap usa um gerador derivado e independente: assim a sequência de sorteios da
+    # simulação depende só da semente e não é deslocada pelo cálculo do erro.
+    rng_bootstrap = rng.spawn(1)[0]
     modulos = amostrar_modulos(params, rng)
 
     analises: dict[str, AnaliseModelo] = {}
@@ -72,7 +75,7 @@ def executar_simulacao(
             resumo_total=resumir(resultado.total_entregas),
             minimo_garantido=minimo,
             erro_padrao_minimo=erro_padrao_quantil_bootstrap(
-                resultado.total_entregas, params.alfa, rng, n_bootstrap
+                resultado.total_entregas, params.alfa, rng_bootstrap, n_bootstrap
             ),
             confianca_empirica=proporcao_acima(resultado.total_entregas, minimo),
             analitico=solucao(params) if solucao else None,
