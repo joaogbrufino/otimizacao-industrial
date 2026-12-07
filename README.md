@@ -21,7 +21,7 @@ Software*.
 
 | Abordagem | Hipótese | Mínimo com 99% (simulado) | Valor exato |
 |-----------|----------|--------------------------:|------------:|
-| **Modelo composto** `T = X₁ + … + X_N` | cada módulo produz de forma independente | **1.733.045** | 1.733.429 |
+| **Modelo composto** `T = X₁ + … + X_N` | cada módulo produz de forma independente | **1.733.006** | 1.733.429 |
 | Método da disciplina `T = N × X` | um sorteio de Poisson por iteração (como na planilha) | **1.102.662** | 1.099.582 |
 
 **Com 99% de confiança, a divisão SX realiza pelo menos ≈ 1,733 milhão de entregas
@@ -45,7 +45,20 @@ Relatório completo com médias, variâncias e histogramas de cada variável:
 📄 **Trabalho em PDF (formatação ABNT):**
 [`docs/relatorio/Relatorio_Monte_Carlo_UniRV.pdf`](docs/relatorio/Relatorio_Monte_Carlo_UniRV.pdf)
 
-## Como executar
+## Código principal
+
+A resolução direta do exercício está em **[`exercicio.py`](exercicio.py)**: um arquivo curto
+e comentado, que só depende do NumPy.
+
+```bash
+pip install numpy
+python exercicio.py
+```
+
+O pacote em `src/otimizacao_industrial/` faz o mesmo cálculo, com os mesmos números, e
+acrescenta histogramas, a solução analítica exata, testes e o relatório.
+
+## Como executar o projeto completo
 
 ```bash
 git clone https://github.com/joaogbrufino/otimizacao-industrial.git
@@ -75,7 +88,7 @@ Parâmetros disponíveis (todos opcionais):
 Testes e qualidade:
 
 ```bash
-pytest --cov=otimizacao_industrial   # 52 testes, ~98% de cobertura
+pytest --cov=otimizacao_industrial   # 53 testes, ~98% de cobertura
 ruff check . && ruff format --check .
 ```
 
@@ -83,6 +96,7 @@ ruff check . && ruff format --check .
 
 ```
 otimizacao-industrial/
+├── exercicio.py                   # resolução direta e comentada do exercício
 ├── src/otimizacao_industrial/
 │   ├── cli.py                     # interface de linha de comando
 │   └── monte_carlo/

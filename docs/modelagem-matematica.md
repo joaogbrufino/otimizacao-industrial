@@ -134,8 +134,9 @@ $$
 $$
 
 Para o modelo composto, `f_T(t_α) ≈ φ(2,326)/7.124 ≈ 3,74 × 10⁻⁶`, logo `EP ≈ 266`
-entregas. O *bootstrap* do código estima ≈ 271, o que confirma a teoria. A diferença entre o
-valor simulado (1.733.045) e o exato (1.733.429) é de ≈ 1,4 EP: **a simulação está correta**.
+entregas. O *bootstrap* do código estima ≈ 331, da mesma ordem de grandeza (o *bootstrap*
+de quantis extremos é ruidoso). A diferença entre o valor simulado (1.733.006) e o exato
+(1.733.429) é de 423 entregas, ≈ 1,6 EP: **dentro do esperado, a simulação está correta**.
 
 ## 7. Validação implementada
 

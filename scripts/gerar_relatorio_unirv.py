@@ -698,8 +698,8 @@ def _conteudo(res, pasta: Path) -> list:
         P(
             "Para conferir se o programa está correto, o resultado simulado foi comparado com "
             "o valor exato calculado pelas fórmulas da Seção 3, sem sorteios. O projeto também "
-            "tem 52 testes automatizados. O código completo está disponível em "
-            f"{REPOSITORIO} (RUFINO, {ANO})."
+            "tem testes automatizados. A resolução direta do exercício está no arquivo "
+            f"exercicio.py, dentro do repositório do projeto (RUFINO, {ANO})."
         ),
     ]
 
